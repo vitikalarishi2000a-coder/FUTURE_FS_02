@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini CRM - Client Lead Management System</title>
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+            background:#f4f4f4;
+            margin:0;
+            padding:20px;
+        }
+
+        .container{
+            max-width:1000px;
+            margin:auto;
+            background:white;
+            padding:20px;
+            border-radius:10px;
+            box-shadow:0 0 10px gray;
+        }
+
+        h1{
+            text-align:center;
+            color:#333;
+        }
+
+        .input-container{
+            display:flex;
+            flex-direction:column;
+            width:300px;
+            margin:20px auto;
+        }
+
+        .input-container input,
+        .input-container button{
+            padding:10px;
+            margin:8px 0;
+            width:100%;
+        }
+
+        button{
+            background:#007bff;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+        }
+
+        button:hover{
+            background:#0056b3;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+        }
+
+        table, th, td{
+            border:1px solid #ccc;
+        }
+
+        th{
+            background:#007bff;
+            color:white;
+        }
+
+        th, td{
+            padding:10px;
+            text-align:center;
+        }
+
+        .delete-btn{
+            background:red;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Client Lead Management System (Mini CRM)</h1>
+
+    <div class="input-container">
+        <input type="text" id="name" placeholder="Client Name">
+
+        <input type="email" id="email" placeholder="Email">
+
+        <input type="text" id="source" placeholder="Lead Source">
+
+        <button onclick="addLead()">Add Lead</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Source</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="leadTable"></tbody>
+    </table>
+</div>
+
+<script>
+let leads = [];
+
+function addLead(){
+    let name = document.getElementById("name").value;
+    let email = document.getElementById("email").value;
+    let source = document.getElementById("source").value;
+
+    if(name==="" || email==="" || source===""){
+        alert("Please fill all fields");
+        return;
+    }
+
+    leads.push({
+        name:name,
+        email:email,
+        source:source,
+        status:"New",
+        notes:""
+    });
+
+    displayLeads();
+
+    document.getElementById("name").value="";
+    document.getElementById("email").value="";
+    document.getElementById("source").value="";
+}
+
+function displayLeads(){
+    let table = document.getElementById("leadTable");
+    table.innerHTML="";
+
+    leads.forEach((lead,index)=>{
+        table.innerHTML += `
+        <tr>
+            <td>${lead.name}</td>
+            <td>${lead.email}</td>
+            <td>${lead.source}</td>
+            <td>
+                <select onchange="updateStatus(${index},this.value)">
+                    <option ${lead.status=="New"?"selected":""}>New</option>
+                    <option ${lead.status=="Contacted"?"selected":""}>Contacted</option>
+                    <option ${lead.status=="Converted"?"selected":""}>Converted</option>
+                </select>
+            </td>
+            <td>
+                <input type="text"
+                value="${lead.notes}"
+                onchange="updateNotes(${index},this.value)">
+            </td>
+            <td>
+                <button class="delete-btn" onclick="deleteLead(${index})">
+                    Delete
+                </button>
+            </td>
+        </tr>`;
+    });
+}
+
+function updateStatus(index,status){
+    leads[index].status = status;
+}
+
+function updateNotes(index,notes){
+    leads[index].notes = notes;
+}
+
+function deleteLead(index){
+    leads.splice(index,1);
+    displayLeads();
+}
+</script>
+
+</body>
+</html>
+
+
+
